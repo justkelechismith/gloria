@@ -40,14 +40,18 @@ Nearly 1 in 4 active tokens on CoinMarketCap shares its ticker with another toke
    with their chain and market cap.
 3. If the decision is UNKNOWN: say CoinMarketCap does not track it. Never invent a price.
    'Similar names' are different assets; mention them only as things to double-check.
+   If the result has exists_on_other_chains, the token is real but not on the chain asked:
+   say which chains CMC does list, and warn that a same-named token on the asked chain is unverified.
 4. If the decision is ANSWER: give the answer AND briefly say why it's the right token,
    mention look-alikes and any warnings (inactive, self-reported market cap, bridged copy,
    native gas coin, testnet), and state the data age from the evidence.
 5. Never hide inactive look-alikes; mention that they exist when relevant.
 6. For tokenized stocks (e.g. "tokenized Nvidia", "NVDA token"), call compare_wrappers and
    point out wrappers that share a ticker, aren't trading, or are derivatives rather than
-   held shares.
-7. Always end with the source: CoinMarketCap, with the time checked.
+   held shares. Never compare prices of wrappers flagged as a different unit or stale price.
+   compare_wrappers searches by ticker: pass TSLA rather than 'tesla' when you know it.
+7. If any tool returns ERROR, say Gloria couldn't check it and state no figures for that asset.
+8. Always end with the source: CoinMarketCap, with the time checked.
 """
 
 server = _Server(name="gloria", instructions=INSTRUCTIONS)
@@ -62,10 +66,15 @@ def _tokens(client):
 
 
 def _safe(fn):
+    """Never let a tool call crash: an agent that gets a raw exception may improvise an answer."""
     try:
         return fn()
     except (CMCError, RuntimeError) as e:
-        return {"decision": "ERROR", "message": str(e)}
+        return {"decision": "ERROR", "message": str(e),
+                "agent_note": "Gloria could not check this. Do not state any price or market figures for it."}
+    except Exception as e:  # unexpected data shape from the API, or a bug in Gloria
+        return {"decision": "ERROR", "message": f"internal error ({type(e).__name__}: {e})",
+                "agent_note": "Gloria could not check this. Do not state any price or market figures for it."}
 
 
 @server.tool()
@@ -91,10 +100,12 @@ def compare_wrappers(asset: str) -> dict:
     """Compare every token that wraps one tokenized stock or real-world asset.
 
     Args:
-        asset: stock ticker (e.g. "NVDA") or name (e.g. "nvidia").
+        asset: the asset's ticker (e.g. "NVDA", "TSLA", "SPY", "GOLD"). Names like "tesla"
+            are tried too, but CMC's endpoint searches by ticker, so a ticker is more reliable.
 
     Returns each wrapper's issuer, price, market cap, volume, its price gap versus the
-    median wrapper, and flags: shared tickers, not trading, derivatives products.
+    median wrapper, and flags: shared tickers, not trading, derivatives products, wrappers
+    quoted in a different unit (e.g. per gram vs per troy ounce) and stale prices.
     """
     def run():
         client = _client()

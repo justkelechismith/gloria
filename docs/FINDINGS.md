@@ -146,6 +146,39 @@ but only with at least 10x the runner-up's volume AND at least 2x its venues. *P
 
 ---
 
+## D19. Wrappers of one asset are quoted in different units (Confirmed)
+- **Method:** `compare_wrappers gold` (`/v5/real-world-assets/quotes/latest`, symbol GOLD), 2026-12-08.
+- **Data:** Tether Gold $3,764.38 and PAX Gold $3,764.51, but Comtech Gold **$121.59** and VNX Gold **$119.50**.
+  $3,764.38 / $121.59 = 30.96, within 0.5% of 31.1035 (grams per troy ounce).
+- **Inference (not a CMC field):** CGO and VNXAU are priced per gram, the others per troy ounce. CMC's response carries no unit.
+- **Impact:** a naive comparison reported a **3,009% spread**. With the unit mismatch excluded, the spread is **0.81%** over 4 wrappers.
+- **Fix:** wrappers whose price is within 3% of the gram/ounce ratio are flagged and excluded from the comparison; any other live wrapper more than 25% off is excluded too.
+
+## D20. Wrappers with no trades keep stale prices (Confirmed)
+- **Data:** Tesla Tokenized Stock (Hyperliquid), ticker TSLA: **$1,448.76**, zero 24h volume, while 7 live TSLA wrappers sit at $368.47 to $369.32. 2026-12-08.
+- **Impact:** that price, under the plain ticker "TSLA", is about 3.9x the real level.
+- **Fix:** a wrapper with no volume whose price is more than 25% from the live median is flagged "stale price ... do not use it".
+
+## D21. The RWA endpoint looks up by ticker; a name or slug fails (Confirmed)
+- **Data:** `slug=tesla` and `slug=treasury` both returned "Missing required parameter". `symbol=TSLA` returned 10 wrappers. 2026-12-08.
+- **Workaround:** CMC's token map has "`<Name> (Derivatives)`" listings carrying the underlying ticker ("Tesla (Derivatives)" = TSLA,
+  "MicroStrategy Inc (Derivatives)" = MSTR, "Caterpillar, Inc. Common Stock (Derivatives)" = CAT). Gloria maps names to tickers through them.
+
+## D22. Name and cashtag collisions (Confirmed)
+- **TRUMP:** 65 tokens match the ticker or name; 62 are inactive or untracked, and 3 carry CMC's own "[Fake]" label. One fake (`[Fake] OFFICIAL TRUMP (trumpmemes.space)`) shows $286,597 of 24h volume.
+- **"bitcoin":** 7 tokens use the ticker `BITCOIN` (e.g. "HarryPotterObamaSonic10Inu", one still live with a verified $8.5M cap).
+- **"$PEPE":** 3 tokens use the literal ticker `$PEPE`, all inactive, so a cashtag looks up dead tokens instead of PEPE.
+- **CAT:** 36 tokens, including Caterpillar stock derivatives.
+- **Fix:** `$X` searches both `$X` and `X`. Inactive lists are capped at 8 (CMC fakes first), with counts by reason.
+
+## D23. One token's address shared across chains (Confirmed, per CMC)
+- **Data:** `/v2/cryptocurrency/info?address=0xe3f5a90f9cb311505cd691a46596599aa1a0ad7d` returns USDC, and USDC's contract list holds that
+  same address on both **Wemix** and **Moonriver**. Unlike D14 (different tokens), this is one token, so the price answer stands but the chain doesn't.
+- **Not verified on-chain:** this is what CMC's data says; Gloria did not check the chains themselves.
+- **Fix:** the `chain` field reads "Wemix or Moonriver (same address on each; ask which)" instead of the first chain found.
+
+---
+
 ## Evaluation run 2 (live, after the activity rule), 2026-12-06
 
 | Decision on 761 shared tickers | Run 1 | Run 2 |

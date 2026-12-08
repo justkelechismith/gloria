@@ -166,6 +166,11 @@ Full methods, numbers and dates are in [docs/FINDINGS.md](docs/FINDINGS.md).
 | D16 | Bridged, wrapped and legacy copies share or mimic tickers (USDC.e, Wrapped SOL, Legacy ICHI) | Lists them as separate assets, same-chain copies first |
 | D17 | Bridged USDC.e on many chains is one CMC entry with "home" chain Polygon | Address lookups report the actual chain (e.g. Arbitrum) |
 | D18 | An unverified "EURC" claims $57.4B vs the real EURC's verified $440M; 56 of 763 tickers have such claims | Ranks on verified caps only; flags `SUSPICIOUS MARKET CAP` |
+| D19 | Gold wrappers mix units: Comtech Gold $121.59 (per gram) vs PAXG $3,764 (per ounce), a fake 3,009% spread | Detects the gram/ounce ratio and excludes it: real spread 0.81% |
+| D20 | A zero-volume "TSLA" wrapper shows $1,448.76 while live ones trade at $369 | Flags stale prices: "do not use it" |
+| D21 | The RWA endpoint rejects names (`tesla`) and accepts tickers only | Maps names to tickers through CMC's own "(Derivatives)" listings |
+| D22 | 65 tokens answer to TRUMP (3 labelled [Fake]); `$PEPE` is a dead token's literal ticker | Reads `$X` as a cashtag; shows 8 dead look-alikes and counts the rest |
+| D23 | USDC's contract address is the same on Wemix and Moonriver | Names both chains instead of picking one |
 
 ## CMC endpoints used
 
@@ -180,7 +185,7 @@ Full methods, numbers and dates are in [docs/FINDINGS.md](docs/FINDINGS.md).
 (key redacted) and CMC's full response for `quotes/latest?symbol=USDS`, which returns several different tokens for one ticker.
 Regenerate it with `python scripts/api_call_evidence.py`.
 
-**API feedback:** [docs/API_FEEDBACK.md](docs/API_FEEDBACK.md) lists 15 issues, each confirmed with a real call (e.g. a
+**API feedback:** [docs/API_FEEDBACK.md](docs/API_FEEDBACK.md) lists 18 issues, each confirmed with a real call (e.g. a
 misleading error for unknown contract addresses, market pairs blocked on the hackathon tier, unguarded self-reported caps),
 plus what the API made possible.
 
@@ -189,8 +194,12 @@ plus what the API made possible.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-23 offline tests built from real cases (USDS look-alikes, the $57.4B unverified EURC, native gas coins, bridged USDC.e on
+35 offline tests built from real cases (USDS look-alikes, the $57.4B unverified EURC, native gas coins, bridged USDC.e on
 Arbitrum, Nvidia wrappers, rate-limit retries). They use a fake CMC client and spend no credits.
+
+**Stress test:** [docs/STRESS_TEST.md](docs/STRESS_TEST.md) records 17 adversarial live probes (gold, Tesla, SPY, silver, cashtags,
+SQL-injection strings, shared addresses, wrong chains, 65-way ticker collisions). It found 11 problems, including one crash.
+All 11 are fixed, with a regression test each in `tests/test_stress.py`.
 
 ## Project structure
 
@@ -203,7 +212,7 @@ gloria/
 ├── cmc_client.py        CMC API client (key from env, retries, credit counting)
 ├── scripts/             evaluate, chain scan, smoke test, API-call evidence, Claude Desktop installer
 ├── tests/               offline automated tests
-├── docs/                FINDINGS.md (data discrepancies), API_FEEDBACK.md
+├── docs/                FINDINGS.md (data discrepancies), API_FEEDBACK.md, STRESS_TEST.md
 └── results/             evaluation reports, chain report, API-call evidence
 ```
 

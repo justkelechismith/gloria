@@ -114,6 +114,16 @@ def find_candidates(query, tokens, client):
         ids = {int(v["id"]) for v in data.values()} if isinstance(data, dict) else set()
         return "address", [(t, "contract address") for t in tokens if t["id"] in ids]
 
+    if q.startswith("$") and len(q) > 1:
+        # "$PEPE" is usually a cashtag for PEPE, but some tokens really use "$" in their
+        # ticker. Search both and let the normal ranking decide.
+        ql_lit = q.lower()
+        out = [(t, "ticker") for t in tokens if (t.get("symbol") or "").lower() == ql_lit]
+        seen = {t["id"] for t, _ in out}
+        _, stripped = find_candidates(q[1:], tokens, client)
+        out += [(t, why + " (cashtag '$' removed)") for t, why in stripped if t["id"] not in seen]
+        return "ticker/name", out
+
     ql = q.lower()
     out, seen = [], set()
     for t in tokens:
@@ -299,6 +309,13 @@ def fmt_ratio(x):
 
 def resolve(query, chain=None, client=None, tokens=None):
     client = client or CMCClient()
+    query = query or ""
+    if not query.strip():
+        return finish({"query": query, "chain_filter": chain, "match_type": None,
+                       "candidates_found": 0, "decision": "UNKNOWN", "input_error": True,
+                       "message": "Empty query: give a ticker, a token name or a contract address."},
+                      client)
+    qshow = query.strip() if len(query.strip()) <= 60 else query.strip()[:57] + "..."
     tokens = tokens if tokens is not None else load_map(client)
     match_type, pairs = find_candidates(query, tokens, client)
     result = {"query": query, "chain_filter": chain, "match_type": match_type}
@@ -327,6 +344,7 @@ def resolve(query, chain=None, client=None, tokens=None):
         result["chain_resolved"] = chain_name
         if pairs:
             deployments = chains_for([t["id"] for t, _ in pairs[:MAX_CANDIDATES]], client, cache)
+            before = pairs
             kept = []
             for t, why in pairs:
                 home = (t.get("platform") or {}).get("name")
@@ -335,24 +353,51 @@ def resolve(query, chain=None, client=None, tokens=None):
                 if on_chain:
                     kept.append((t, why))
             pairs = kept
+            if not kept:
+                # The token exists, just not on that chain. Say where it IS, so the agent
+                # doesn't tell the user "not listed" about a famous token.
+                live = sorted((t for t, _ in before if t.get("listing_status") == "active"),
+                              key=lambda t: t.get("rank") or 10**9)[:3]
+                elsewhere = []
+                for t in live:
+                    names = []
+                    home = (t.get("platform") or {}).get("name")
+                    for n in ([home] if home else []) + [d["chain"] for d in deployments.get(t["id"], [])]:
+                        if n and n not in names:
+                            names.append(n)
+                    elsewhere.append({"name": t["name"], "symbol": t["symbol"], "id": t["id"],
+                                      "chains": names[:12] or ["own blockchain"],
+                                      "chains_total": len(names) or 1})
+                if elsewhere:
+                    result["exists_on_other_chains"] = elsewhere
 
     result["candidates_found"] = len(pairs)
     if not pairs:
         looks_like_name = " " in query.strip() or len(query.strip()) > 12
+        elsewhere = result.get("exists_on_other_chains")
         if match_type == "address":
-            msg = f"CoinMarketCap does not track the contract {query}."
+            msg = f"CoinMarketCap does not track the contract {qshow}."
+        elif elsewhere:
+            e = elsewhere[0]
+            more = f" (+{e['chains_total'] - len(e['chains'])} more)" if e["chains_total"] > len(e["chains"]) else ""
+            msg = (f"{e['name']} ({e['symbol']}, CMC id {e['id']}) exists on CoinMarketCap, but CMC "
+                   f"lists no deployment of it on {chain_name}. CMC lists it on: "
+                   + ", ".join(e["chains"]) + more + f". A token called '{qshow}' on "
+                   f"{chain_name} is not verified by CMC as the real one; do not quote it a price.")
         elif looks_like_name:
-            msg = (f"No CoinMarketCap token has the exact name or ticker '{query}'"
+            msg = (f"No CoinMarketCap token has the exact name or ticker '{qshow}'"
                    + (f" on {chain_name}" if chain_name else "") + ". If this is a nickname "
                    "or description (e.g. 'Sky Dollar' for USDS), retry with the token's ticker.")
         else:
-            msg = (f"CoinMarketCap does not list a token with the ticker or name '{query}'"
+            msg = (f"CoinMarketCap does not list a token with the ticker or name '{qshow}'"
                    + (f" on {chain_name}" if chain_name else "")
                    + ". Any price quoted elsewhere is unverified by CMC."
                    + (" (CMC may simply not list this deployment; if you have the contract "
                       "address, check it directly.)" if chain_name else ""))
-        result.update(decision="UNKNOWN", message=msg,
-                      did_you_mean=suggest(query, tokens) if match_type != "address" else [])
+        exact = query.strip().lower().lstrip("$")
+        dym = [] if match_type == "address" else [
+            d for d in suggest(query, tokens) if (d.get("symbol") or "").lower() != exact]
+        result.update(decision="UNKNOWN", message=msg, did_you_mean=[] if elsewhere else dym)
         return finish(result, client)
 
     enriched = enrich(pairs, client)
@@ -362,8 +407,11 @@ def resolve(query, chain=None, client=None, tokens=None):
         for c in enriched:
             hits = [d for d in deps.get(c["id"], []) if (d["contract"] or "").lower() == addr]
             if hits:
-                c["chain"], c["contract"] = hits[0]["chain"], hits[0]["contract"]
                 c["address_chains"] = [d["chain"] for d in hits]
+                c["contract"] = hits[0]["contract"]
+                # Same address on several chains: don't pick one silently.
+                c["chain"] = hits[0]["chain"] if len(hits) == 1 else \
+                    " or ".join(c["address_chains"]) + " (same address on each; ask which)"
             elif (c.get("contract") or "").lower() != addr:
                 c["address_chains"] = []
     for c in enriched:
@@ -419,7 +467,7 @@ def resolve(query, chain=None, client=None, tokens=None):
 
     if not alive:
         result.update(decision="UNKNOWN",
-                      message=(f"CMC lists {len(enriched)} token(s) matching '{query}', but all are "
+                      message=(f"CMC lists {len(enriched)} token(s) matching '{qshow}', but all are "
                                "INACTIVE, so there is no live price to give."))
         return finish(result, client)
 
@@ -439,7 +487,7 @@ def resolve(query, chain=None, client=None, tokens=None):
         return finish(result, client, tokens)
 
     result.update(decision="ASK",
-                  question=(f"'{query}' matches {len(alive)} live tokens and none clearly "
+                  question=(f"'{qshow}' matches {len(alive)} live tokens and none clearly "
                             "dominates. Which one do you mean?"),
                   why_asking=reasons,
                   options=[summary(c) for c in alive])
@@ -456,6 +504,36 @@ def summary(c):
             "market_pairs": c["market_pairs"], "warnings": c["warnings"]}
 
 
+INACTIVE_SHOW = 8     # agents read every byte we return; 60 dead look-alikes is noise
+LIVE_SHOW = 15
+
+
+def _reason(w):
+    return w.split(" (")[0].split(":")[0]
+
+
+def _cap_lists(result):
+    """Keep outputs readable: show the most telling entries and count the rest by reason."""
+    inactive = result.get("inactive") or []
+    if len(inactive) > INACTIVE_SHOW:
+        counts = {}
+        for o in inactive:
+            for w in o["warnings"]:
+                counts[_reason(w)] = counts.get(_reason(w), 0) + 1
+        # CMC's own [Fake] label first, then anything still trading, then the most-listed.
+        ordered = sorted(inactive, key=lambda o: (
+            not any("FAKE" in w for w in o["warnings"]), -o["volume_24h_usd"], -o["market_pairs"]))
+        result["inactive"] = ordered[:INACTIVE_SHOW]
+        result["inactive_total"] = len(inactive)
+        result["inactive_omitted"] = len(inactive) - INACTIVE_SHOW
+        result["inactive_reason_counts"] = dict(sorted(counts.items(), key=lambda kv: -kv[1]))
+    for key in ("others", "options"):
+        items = result.get(key) or []
+        if len(items) > LIVE_SHOW:
+            result[key] = items[:LIVE_SHOW]
+            result[key + "_omitted"] = len(items) - LIVE_SHOW
+
+
 def finish(result, client, tokens=None):
     if result.get("decision") == "ANSWER" and tokens is not None:
         same_ticker = {o["id"] for o in result.get("others") or []}
@@ -469,6 +547,7 @@ def finish(result, client, tokens=None):
         kw["limit"] = 8
         result["related_variants"] = chainlib.related_variants(
             result["answer"], tokens, deployments=deps, **kw)
+    _cap_lists(result)
     result["evidence"] = {
         "source": "CoinMarketCap Pro API",
         "api_calls": sorted(set(p for p, _ in client.calls)),
@@ -566,11 +645,17 @@ def print_human(r):
         print(f"Note: {r['rank_anomaly']}")
     inactive = r.get("inactive") or []
     if inactive:
-        print(f"INACTIVE look-alikes ({len(inactive)}) - shown, not hidden:")
+        total = r.get("inactive_total", len(inactive))
+        print(f"INACTIVE look-alikes ({total}) - shown, not hidden:")
         for x in inactive[:SHOW_MAX]:
             print(f"  - [INACTIVE] {x['name']} ({x['symbol']}) on {x['chain']}, id {x['id']}: {short(x['warnings'])}")
-        if len(inactive) > SHOW_MAX:
-            print(f"  ...and {len(inactive) - SHOW_MAX} more inactive (use --json for all, with full reasons)")
+        if total > SHOW_MAX:
+            print(f"  ...and {total - SHOW_MAX} more inactive")
+        if r.get("inactive_reason_counts"):
+            print("  reasons across all of them: " + ", ".join(
+                f"{k} x{v}" for k, v in r["inactive_reason_counts"].items()))
+    for e in r.get("exists_on_other_chains") or []:
+        print(f"  {e['name']} ({e['symbol']}) is on: {', '.join(e['chains'])}")
     ev = r["evidence"]
     print(line)
     print(f"Evidence: {ev['source']} | calls: {', '.join(ev['api_calls']) or 'cache only'} | "

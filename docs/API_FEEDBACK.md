@@ -132,6 +132,23 @@ Tested on the hackathon Startup tier (450,000 credits/month, 600 req/min).
   tokens with far smaller verified caps rank in the 2,000s to 5,000s (e.g. "staked ETH (steth.pro)" #5,105).
 - **Suggestion:** document how wrapped, staked and bridged assets are ranked, or expose a rank that includes them.
 
+### 16. RWA wrappers carry no unit
+- **Date confirmed:** 2026-12-08
+- **Endpoint:** `/v5/real-world-assets/quotes/latest`
+- **What happened:** gold wrappers are listed side by side at $3,764 (XAUt, PAXG) and $121.59 (Comtech Gold): per troy ounce vs per gram, by inference.
+  Nothing in the response says which.
+- **Suggestion:** add a `unit` or `units_per_token` field (e.g. 1 troy oz, 1 g, 1 share), or normalise `price` to one unit of the underlying.
+
+### 17. RWA lookup accepts tickers only
+- **Date confirmed:** 2026-12-08
+- **What happened:** `slug=tesla` returns "Missing required parameter"; only `symbol=TSLA` works. Users and agents say "Tesla", not "TSLA".
+- **Suggestion:** accept `slug`/`name`, or say in the error message which parameters are supported.
+
+### 18. Zero-volume wrappers keep stale prices
+- **Date confirmed:** 2026-12-08
+- **What happened:** Hyperliquid's "TSLA" wrapper shows $1,448.76 with zero volume while live TSLA wrappers trade at about $369.
+- **Suggestion:** add a per-token `last_trade_at`, or null the price after a period with no trades.
+
 ---
 
 ## What the API made possible
