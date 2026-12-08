@@ -1,3 +1,4 @@
 # Only needed for the MCP server (Claude Desktop integration).
 # The resolver and scripts use the Python standard library only.
-mcp>=1.2
+mcp>=1.8       # 1.8+ needed for HTTP mode; stdio works from 1.2
+uvicorn>=0.30   # HTTP mode only (already a dependency of mcp)

@@ -118,6 +118,33 @@ Then fully quit Claude Desktop (system tray, Quit) and reopen it.
 }
 ```
 
+### Remote access over HTTP (no install for the user)
+
+The same three tools can be served at a URL using MCP's streamable-HTTP transport. Any MCP client that supports
+remote servers can then connect without installing Python or holding a CMC key.
+
+```powershell
+$env:CMC_API_KEY = "<your CMC key>"
+$env:GLORIA_ACCESS_TOKEN = "<a long random string you choose>"
+python mcp_server.py --http                     # http://127.0.0.1:8000/mcp
+```
+On a hosting service, use the start command `python mcp_server.py --http --host 0.0.0.0` (the port is read from
+`$PORT`) and set the variables in the host's secret settings. Clients connect to `https://<host>/mcp` and send the
+token as `Authorization: Bearer <token>`, or as `https://<host>/mcp?token=<token>` if they can't set headers.
+
+A public URL spends the server's CMC credits on every call, so HTTP mode is protected by default:
+
+| Protection | Default | Setting |
+|---|---|---|
+| Access token required; the server refuses to start without one | on | `GLORIA_ACCESS_TOKEN` (or `--public` to open it deliberately) |
+| Requests per minute per client address | 60 | `GLORIA_RATE_PER_MIN` |
+| CMC credits all clients may spend per UTC day; after that tools return `ERROR` and the agent is told to state no figures | 10,000 | `GLORIA_DAILY_CREDITS` |
+| Request size cap / input length cap | 64 KB / 256 characters | fixed |
+| Unauthenticated `GET /health` showing status and credits spent today (never the key or token) | on | n/a |
+
+Stateless mode: no sessions to lose when the host restarts. The daily budget lives in memory and resets on restart.
+Claude Desktop's local (stdio) setup is unchanged; `--http` is opt-in.
+
 ## Evaluation
 
 `scripts/evaluate.py` runs the resolver on **every ticker shared by 2+ active CMC tokens** (763), records every API response,
@@ -194,8 +221,8 @@ plus what the API made possible.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-35 offline tests built from real cases (USDS look-alikes, the $57.4B unverified EURC, native gas coins, bridged USDC.e on
-Arbitrum, Nvidia wrappers, rate-limit retries). They use a fake CMC client and spend no credits.
+47 offline tests built from real cases (USDS look-alikes, the $57.4B unverified EURC, native gas coins, bridged USDC.e on
+Arbitrum, Nvidia wrappers, rate-limit retries, and HTTP mode end to end: token, rate limit, credit budget). They use a fake CMC client and spend no credits.
 
 **Stress test:** [docs/STRESS_TEST.md](docs/STRESS_TEST.md) records 17 adversarial live probes (gold, Tesla, SPY, silver, cashtags,
 SQL-injection strings, shared addresses, wrong chains, 65-way ticker collisions). It found 11 problems, including one crash.
@@ -209,6 +236,7 @@ gloria/
 ├── resolver.py          decision engine (ANSWER / ASK / UNKNOWN) and CLI
 ├── chains.py            chain aliases, native coins, testnets, bridged and wrapped copies
 ├── rwa.py               tokenized-stock wrapper comparison
+├── http_app.py          HTTP mode: access token, rate limit, daily credit budget, /health
 ├── cmc_client.py        CMC API client (key from env, retries, credit counting)
 ├── scripts/             evaluate, chain scan, smoke test, API-call evidence, Claude Desktop installer
 ├── tests/               offline automated tests

@@ -26,6 +26,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import resolver  # noqa: E402
 import rwa  # noqa: E402
 from cmc_client import CMCClient, CMCError  # noqa: E402
+from http_app import CreditBudget  # noqa: E402
+
+BUDGET = CreditBudget()   # unlimited for local use; HTTP mode sets a daily limit
+MAX_INPUT = 256           # no ticker, name or address is longer than this
+NO_FIGURES = "Gloria could not check this. Do not state any price or market figures for it."
 
 INSTRUCTIONS = """\
 You have Gloria's tools, which check WHICH crypto asset a user means, using CoinMarketCap data.
@@ -65,16 +70,24 @@ def _tokens(client):
     return resolver.load_map(client)
 
 
-def _safe(fn):
+def _safe(fn, *inputs):
     """Never let a tool call crash: an agent that gets a raw exception may improvise an answer."""
+    if any(len(x or "") > MAX_INPUT for x in inputs):
+        return {"decision": "UNKNOWN", "input_error": True,
+                "message": f"Input longer than {MAX_INPUT} characters; no ticker, name or address is that long."}
+    if BUDGET.exhausted():
+        return {"decision": "ERROR", "message": "Gloria's daily CoinMarketCap credit budget is used up; "
+                "it resets at 00:00 UTC.", "agent_note": NO_FIGURES}
     try:
-        return fn()
+        result = fn()
     except (CMCError, RuntimeError) as e:
-        return {"decision": "ERROR", "message": str(e),
-                "agent_note": "Gloria could not check this. Do not state any price or market figures for it."}
+        return {"decision": "ERROR", "message": str(e), "agent_note": NO_FIGURES}
     except Exception as e:  # unexpected data shape from the API, or a bug in Gloria
         return {"decision": "ERROR", "message": f"internal error ({type(e).__name__}: {e})",
-                "agent_note": "Gloria could not check this. Do not state any price or market figures for it."}
+                "agent_note": NO_FIGURES}
+    if isinstance(result, dict):
+        BUDGET.add((result.get("evidence") or {}).get("credits_used", 0))
+    return result
 
 
 @server.tool()
@@ -92,7 +105,7 @@ def resolve_asset(query: str, chain: str | None = None) -> dict:
     def run():
         client = _client()
         return resolver.resolve(query, chain, client=client, tokens=_tokens(client))
-    return _safe(run)
+    return _safe(run, query, chain)
 
 
 @server.tool()
@@ -110,7 +123,7 @@ def compare_wrappers(asset: str) -> dict:
     def run():
         client = _client()
         return rwa.compare_wrappers(asset, client, tokens_map=_tokens(client))
-    return _safe(run)
+    return _safe(run, asset)
 
 
 @server.tool()
@@ -143,8 +156,25 @@ def ticker_lookalikes(ticker: str | None = None) -> dict:
                 "tickers_shared_by_2plus": len(shared), "tokens_sharing_a_ticker": in_shared,
                 "pct_sharing": round(100 * in_shared / max(len(active), 1), 1),
                 "most_shared": [{"ticker": k.upper(), "active_tokens": v} for k, v in worst]}
-    return _safe(run)
+    return _safe(run, ticker)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="Gloria MCP server. Default: stdio (Claude Desktop).")
+    ap.add_argument("--http", action="store_true", help="serve over HTTP instead of stdio")
+    ap.add_argument("--host", default=os.environ.get("GLORIA_HOST", "127.0.0.1"),
+                    help="use 0.0.0.0 on a hosting service")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
+    ap.add_argument("--public", action="store_true",
+                    help="allow HTTP with no access token (anyone with the URL spends your credits)")
+    args = ap.parse_args(argv)
+    if not args.http:
+        server.run()
+        return
+    import http_app
+    http_app.serve(server, BUDGET, args.host, args.port, allow_public=args.public)
 
 
 if __name__ == "__main__":
-    server.run()
+    main()
