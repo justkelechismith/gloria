@@ -158,6 +158,26 @@ class TestResolverEdges(base.Base):
         self.assertEqual(r["inactive_omitted"], 30 - base.resolver.INACTIVE_SHOW)
         self.assertTrue(r["inactive_reason_counts"])
 
+    def test_cap_never_hides_a_suspicious_claim(self):
+        # Found by the replay: a dead token with a huge unverified claim, zero volume and few
+        # venues sorted last and could be cut by the cap.
+        dead = [base.tok(90000 + i, f"Dead Cat {i}", "DCAT", status="untracked") for i in range(30)]
+        claimer = base.tok(91000, "Mega Cat", "DCAT", rank=9000)
+        live = base.tok(89999, "Live Cat", "DCAT", rank=500)
+        quotes = dict(base.QUOTES)
+        quotes[89999] = (1.0, 5e6, None, 1e5, 20)
+        quotes[91000] = (0.5, 0, 9e9, 0, 0)          # $9B claim, no volume
+        for d in dead:
+            quotes[d["id"]] = (None, None, None, 0, 5)  # more venues than the claimer
+        with mock.patch.object(base, "QUOTES", quotes):
+            r = base.resolver.resolve("DCAT", client=base.FakeClient(),
+                                      tokens=base.TOKENS + dead + [claimer, live])
+        self.assertTrue(r.get("suspicious_claim"))
+        shown = {o["id"]: o for o in r["inactive"]}
+        self.assertIn(91000, shown)
+        self.assertTrue(any(w.startswith("SUSPICIOUS") for w in shown[91000]["warnings"]))
+        self.assertEqual(r["inactive_total"], 31)
+
     def test_very_long_query_is_not_echoed_in_full(self):
         q = "'; DROP TABLE tokens; -- " + "a" * 200
         r = self.run_q(q)

@@ -520,12 +520,16 @@ def _cap_lists(result):
         for o in inactive:
             for w in o["warnings"]:
                 counts[_reason(w)] = counts.get(_reason(w), 0) + 1
-        # CMC's own [Fake] label first, then anything still trading, then the most-listed.
+        # Never hide a red flag: CMC's own [Fake] label and SUSPICIOUS claims always stay
+        # (even past the cap), then anything still trading, then the most-listed.
+        def flagged(o):
+            return any("FAKE" in w or w.startswith("SUSPICIOUS") for w in o["warnings"])
         ordered = sorted(inactive, key=lambda o: (
-            not any("FAKE" in w for w in o["warnings"]), -o["volume_24h_usd"], -o["market_pairs"]))
-        result["inactive"] = ordered[:INACTIVE_SHOW]
+            not flagged(o), -o["volume_24h_usd"], -o["market_pairs"]))
+        keep = max(INACTIVE_SHOW, sum(1 for o in inactive if flagged(o)))
+        result["inactive"] = ordered[:keep]
         result["inactive_total"] = len(inactive)
-        result["inactive_omitted"] = len(inactive) - INACTIVE_SHOW
+        result["inactive_omitted"] = len(inactive) - keep
         result["inactive_reason_counts"] = dict(sorted(counts.items(), key=lambda kv: -kv[1]))
     for key in ("others", "options"):
         items = result.get(key) or []

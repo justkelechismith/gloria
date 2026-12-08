@@ -177,6 +177,16 @@ but only with at least 10x the runner-up's volume AND at least 2x its venues. *P
 - **Not verified on-chain:** this is what CMC's data says; Gloria did not check the chains themselves.
 - **Fix:** the `chain` field reads "Wemix or Moonriver (same address on each; ask which)" instead of the first chain found.
 
+## D24. "$" tickers collide with plain tickers (Confirmed)
+- **Method:** scan of the cached token map (0 credits), 2026-12-08.
+- **Data:** 43 active tokens use a ticker starting with "$". For 11 of them, the plain ticker is also used by an active token:
+  `$TOAD` (Toad, rank 2507) vs `TOAD` (The Toad Pepe, rank 4367); `$GOLD` (2 tokens) vs `GOLD`; `$TIME` vs `TIME` (Chrono.tech).
+  Some look like the same project listed twice: `$REI` "REI NETWORK" (rank 4134) vs `REI` "REI Network" (rank 1879);
+  `$HACHI` vs `HACHI`, both named "Hachiko". (Whether they are duplicates is our reading of the names, not a CMC statement.)
+- **Decision:** a query starting with "$" searches both the literal and the plain ticker, and the normal verified-cap ranking decides
+  (ANSWER only on clear dominance, otherwise ASK). Preferring the literal "$X" token would let any small token registered
+  as "$TRUMP" or "$PEPE" capture cashtag searches.
+
 ---
 
 ## Evaluation run 2 (live, after the activity rule), 2026-12-06
@@ -209,3 +219,22 @@ Live snapshot recorded 2026-12-08 (763 shared tickers, 0 errors, 763 credits), t
 - 2 moved from ANSWER to ASK on purpose: AMC (two legitimate wrappers of the same stock, Robinhood vs Backpack, so it asks which one)
   and MOLT (a token with a small verified cap vs one with only an unverified claim but far more trading). A token with no verified cap never auto-wins against one with a verified cap.
 - 5 answers decided on trading activity where no candidate had a verified cap (e.g. JPYC to JPY Coin).
+
+---
+
+## Evaluation run 4: after the stress-test fixes (replay of the same snapshot, 2026-12-08)
+
+Same recorded snapshot as run 3, current code, 0 credits. File: `results/eval_2026-12-08_replay_after_stress_fixes.json`.
+
+| | Run 3 (before) | Run 4 (after fixes) |
+|---|---|---|
+| Tickers compared | 763 | 760 (3 not replayable, see below) |
+| ANSWER / ASK / UNKNOWN | 537 / 68 / 158 | 536 / 68 / 156 |
+| Tickers where **any** field differs (decision, answer, reasons, flags, look-alike counts) | | **0 of 760** |
+| Rank disagreements / suspicious-claim tickers | 4 / 15 | 4 / 15 (same tickers) |
+
+- The 3 missing tickers are `$gold`, `$silver` and `$toad`. With the cashtag rule (D24) they now also look up GOLD, SILVER and TOAD,
+  whose prices aren't in the snapshot, so they can only be checked live.
+- **The replay caught two problems in the stress-test fixes:** the new 8-entry cap on dead look-alikes made the evaluation count only
+  the 8 shown (66 tickers affected), and the cap could in principle drop a dead token carrying a SUSPICIOUS market-cap claim.
+  Both fixed: the evaluation reads the full total, and tokens flagged FAKE or SUSPICIOUS are always shown, even past the cap (test added).

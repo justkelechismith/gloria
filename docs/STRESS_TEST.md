@@ -36,3 +36,8 @@ Claude Desktop restarts: `silver`, `tesla`, `gold`, `$pepe`, `USDC` on `ethereum
 The cause of the silver crash is an **inference**: the live error gave no traceback. The code had two lines that fail on null
 `issuer_name` or null `exchange`, and both are now guarded. If silver still fails after the restart, the new error handler
 will name the exception.
+
+## Regression check
+A replay of the 763-ticker evaluation on the recorded snapshot (0 credits) showed **no change in any field for 760 tickers**.
+The other 3 (`$gold`, `$silver`, `$toad`) are affected on purpose by the cashtag rule and need a live check
+(see FINDINGS D24 and evaluation run 4). The replay also caught two side effects of the look-alike cap, both fixed.

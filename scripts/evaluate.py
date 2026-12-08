@@ -116,7 +116,7 @@ def _loop(shared, client, tokens, rows, counts, args, started):
         d = r["decision"]
         counts[d] += 1
         row = {"ticker": sym, "decision": d, "candidates": r["candidates_found"],
-               "inactive": len(r.get("inactive") or [])}
+               "inactive": r.get("inactive_total", len(r.get("inactive") or []))}
         if d == "ANSWER":
             row["answer"] = r["answer"]["name"]
             row["why"] = r["why"]
