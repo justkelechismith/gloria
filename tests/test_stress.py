@@ -47,6 +47,16 @@ TESLA = {"name": "Tesla, Inc.", "symbol": "TSLA", "rwa_id": 14, "asset_type": "s
               "market_cap": None, "issuer_name": None, "crypto_id": 1},
          ]}
 
+SILVER = {"name": "Silver", "symbol": "SILVER", "rwa_id": 5, "asset_type": "commodity",  # live, 2026-12-08
+          "last_updated": NOW, "tradfi_markets": [], "tokens": [
+              w("Kinesis Silver", "KAG", 44.1409, 76917, mcap=0, cid=24439),
+              w("Silver Token", "XAGX", 45.6389, 0, mcap=0, cid=32149),
+              w("Silver (Grams)", "GRAMS", 1.4698, 0, mcap=0, cid=37080),
+              {"name": None, "symbol": None, "price": None, "volume_24h": None,      # the crash case
+               "market_cap": None, "issuer_name": "NA (Derivatives)", "crypto_id": 39318},
+              w("Silver (Derivatives)", "XAG", 45.8096, 0, mcap=0, issuer="NA (Derivatives)", cid=39343),
+          ]}
+
 DERIV_MAP = [
     {"id": 38152, "name": "Tesla (Derivatives)", "symbol": "TSLA", "listing_status": "active"},
     {"id": 40683, "name": "Caterpillar, Inc. Common Stock (Derivatives)", "symbol": "CAT",
@@ -85,6 +95,17 @@ class TestWrappers(unittest.TestCase):
         hl = next(x for x in r["wrappers"] if x["cmc_id"] == 39618)
         self.assertTrue(any(f.startswith("stale price") for f in hl["flags"]))
         self.assertEqual(r["real_asset_trades_on"], [None, "Binance"])
+
+    def test_live_silver_null_wrapper_grams_and_single_live(self):
+        r = rwa.analyse_asset(SILVER)
+        grams = next(x for x in r["wrappers"] if x["ticker"] == "GRAMS")
+        self.assertTrue(any("its name says grams" in f for f in grams["flags"]))
+        self.assertFalse(any(f.startswith("stale price") for f in grams["flags"]))
+        s = r["summary"]
+        self.assertNotIn("spread_pct", s)
+        self.assertIn("only one wrapper", s["price_comparison"])
+        nameless = next(x for x in r["wrappers"] if x["cmc_id"] == 39318)
+        self.assertIsNone(nameless["token"])
 
     def test_name_maps_to_ticker_via_derivatives_listing(self):
         self.assertEqual(rwa.name_to_tickers("tesla", DERIV_MAP), ["TSLA"])
@@ -177,6 +198,18 @@ class TestResolverEdges(base.Base):
         self.assertIn(91000, shown)
         self.assertTrue(any(w.startswith("SUSPICIOUS") for w in shown[91000]["warnings"]))
         self.assertEqual(r["inactive_total"], 31)
+
+    def test_ask_reason_says_what_was_missing(self):
+        # Live $toad case: Toad has the only verified cap but trails on volume and venues.
+        toad = base.tok(31598, "Toad", "$TOAD", rank=2507, chain="Solana", contract="FViM")
+        pepe = base.tok(41866, "The Toad Pepe", "TOAD", rank=4367, chain="Solana", contract="A13o")
+        quotes = dict(base.QUOTES)
+        quotes[31598] = (0.0002, 217490, 224758, 444, 15)
+        quotes[41866] = (0.0003, 0, 305353, 26021, 23)
+        with mock.patch.object(base, "QUOTES", quotes):
+            r = base.resolver.resolve("$toad", client=base.FakeClient(), tokens=base.TOKENS + [toad, pepe])
+        self.assertEqual(r["decision"], "ASK")
+        self.assertTrue(any(w.startswith("but it trails The Toad Pepe") for w in r["why_asking"]))
 
     def test_very_long_query_is_not_echoed_in_full(self):
         q = "'; DROP TABLE tokens; -- " + "a" * 200

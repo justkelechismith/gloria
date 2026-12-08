@@ -29,13 +29,30 @@ or unclear wording. Total cost: about 25 credits.
 | 16 | `USDC` on `ethereum classic` | UNKNOWN, with "did you mean: **USDC**" | Absurd suggestion | Says USDC exists, lists the chains CMC *does* have it on, warns not to trust an "ETC USDC" |
 | 17 | `TRUMP` | OFFICIAL TRUMP, 426x the runner-up; **62 inactive entries** returned in full, 3 CMC-labelled `[Fake]` | Correct answer, too much output for an agent | Shows 8 (fakes first), counts the rest by reason |
 
-## Not yet verified live
-The fixes are tested offline on fixtures copied from the live responses above. They still need a live re-run after
-Claude Desktop restarts: `silver`, `tesla`, `gold`, `$pepe`, `USDC` on `ethereum classic`.
+## Verified live (2026-12-08, 09:07 UTC, after restarting Claude Desktop)
 
-The cause of the silver crash is an **inference**: the live error gave no traceback. The code had two lines that fail on null
-`issuer_name` or null `exchange`, and both are now guarded. If silver still fails after the restart, the new error handler
-will name the exception.
+All fixes re-run through Claude Desktop against the live API (about 12 credits):
+
+| Probe | Live result | Verdict |
+|---|---|---|
+| `compare_wrappers tesla` | Mapped to TSLA, 7 live wrappers, 0.81% spread; Hyperliquid's $1,448.76 flagged "stale price ... +297%, do not use it" | Fixed |
+| `compare_wrappers silver` | ANSWER, no crash. **Cause confirmed:** one wrapper (CMC id 39318) has a null name *and* null ticker | Fixed |
+| `$pepe` | PEPE (rank 39, verified $1.54B), matched as "ticker (cashtag '$' removed)"; 33 dead look-alikes, 8 shown | Fixed |
+| `$toad` | ASK between Toad (`$TOAD`, only verified cap, $444 volume) and The Toad Pepe (`TOAD`, unverified, $26,021 volume) | Correct: neither clearly dominates |
+| `$REI` | REI Network (verified) answered; "REI NETWORK" (`$REI` on Base, unverified $4.6M claim) listed with a warning | Correct |
+| `$gold` | UNKNOWN: all 25 matching tokens are inactive (1 labelled fake by CMC) | Correct |
+| `USDC` on `ethereum classic` | "USDC exists ... no deployment on Ethereum Classic ... listed on 96 chains"; no absurd "did you mean USDC" | Fixed |
+| `TRUMP` | OFFICIAL TRUMP, 401x the runner-up; 8 of 63 dead look-alikes shown, all 3 CMC fakes among them | Fixed |
+| Shared address `0xe3f5...ad7d` | chain = "Wemix or Moonriver (same address on each; ask which)" | Fixed |
+| Empty query | input error, 0 API calls | Fixed |
+
+### New issues found in the live run (fixed, with tests)
+- **"Silver (Grams)" at $1.47** was only flagged as a stale price. Its name says grams, and $44.14 / $1.47 = 30.0, which is 3.5% off the
+  exact gram/ounce ratio, outside the 3% tolerance. Now a name containing "gram" counts as evidence, and the tolerance is 5%.
+- **One live silver wrapper** still produced "cheapest = most expensive, spread 0.0%". Now the summary says there is nothing to compare.
+- **`$toad`'s ASK reason** read "the only one with a CMC-verified market cap", which sounds like a reason to answer. ASK reasons now
+  say what was missing ("but it trails The Toad Pepe on both 24h volume ($444 vs $26,021) and venues (15 vs 23)").
+  A replay of all 763 tickers confirmed this rewording changes no decision; 43 of 68 ASKs gained the explanation.
 
 ## Regression check
 A replay of the 763-ticker evaluation on the recorded snapshot (0 credits) showed **no change in any field for 760 tickers**.

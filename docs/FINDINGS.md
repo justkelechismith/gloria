@@ -187,6 +187,13 @@ but only with at least 10x the runner-up's volume AND at least 2x its venues. *P
   (ANSWER only on clear dominance, otherwise ASK). Preferring the literal "$X" token would let any small token registered
   as "$TRUMP" or "$PEPE" capture cashtag searches.
 
+## D25. RWA wrappers with no name or ticker, and units only in the name (Confirmed)
+- **Method:** `compare_wrappers silver` (`/v5/real-world-assets/quotes/latest`, symbol SILVER), 2026-12-08 09:07 UTC.
+- **Data:** of 5 silver wrappers, one (CMC id 39318, issuer "NA (Derivatives)") has **null name, null ticker and null price**.
+  This crashed Gloria's first version. Another, "Silver (Grams)", trades at $1.47 against $44.14 for Kinesis Silver (per ounce, by inference):
+  the unit appears only in the token's name. Only 1 of the 5 traded in the last 24h.
+- **Fix:** every field is treated as possibly null; a name containing "gram" is used as unit evidence; a single live wrapper is reported as "nothing to compare".
+
 ---
 
 ## Evaluation run 2 (live, after the activity rule), 2026-12-06

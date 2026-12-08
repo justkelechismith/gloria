@@ -27,7 +27,8 @@ from cmc_client import CMCError
 ENDPOINT = "/v5/real-world-assets/quotes/latest"
 
 GRAMS_PER_TROY_OUNCE = 31.1035
-UNIT_TOLERANCE = 0.03      # within 3% of the gram/ounce ratio counts as a unit mismatch
+UNIT_TOLERANCE = 0.05      # within 5% of the gram/ounce ratio counts as a unit mismatch
+                           # (a stale "Silver (Grams)" price sat 3.5% off the exact ratio)
 OUTLIER_GAP = 0.25         # a live wrapper more than 25% from the others is not compared
 MAX_NAME_TICKERS = 3
 
@@ -82,15 +83,17 @@ def fetch_assets(asset, client, tokens_map=None):
     return found, how
 
 
-def _unit_note(price, ref):
+def _unit_note(price, ref, name=""):
     """Return a note if price looks like the same asset quoted per gram vs per troy ounce."""
     if not price or not ref:
         return None
+    named = "gram" in (name or "").lower()
     for ratio, text in ((ref / price, "about 1/31.1 of"), (price / ref, "about 31.1x")):
-        if abs(ratio / GRAMS_PER_TROY_OUNCE - 1) <= UNIT_TOLERANCE:
+        if abs(ratio / GRAMS_PER_TROY_OUNCE - 1) <= UNIT_TOLERANCE or (named and ratio > 20):
+            source = ("its name says grams" if named else
+                      "Gloria's inference from the ratio, not a CMC field")
             return (f"price is {text} the other wrappers': likely quoted per gram while they "
-                    "are per troy ounce (Gloria's inference from the ratio, not a CMC field); "
-                    "excluded from the price comparison")
+                    f"are per troy ounce ({source}); excluded from the price comparison")
     return None
 
 
@@ -100,7 +103,7 @@ def analyse_asset(a, tokens_map=None):
 
     # Median over live wrappers, then drop unit mismatches / outliers and recompute.
     mid0 = median(t["price"] for t in priced) if priced else None
-    comparable = [t for t in priced if not _unit_note(t["price"], mid0)
+    comparable = [t for t in priced if not _unit_note(t["price"], mid0, t.get("name"))
                   and abs(t["price"] - mid0) / mid0 <= OUTLIER_GAP] if mid0 else []
     mid = median(t["price"] for t in comparable) if comparable else mid0
 
@@ -133,7 +136,7 @@ def analyse_asset(a, tokens_map=None):
             flags.append(f"ticker '{sym}' is also used by {len(others)} other active "
                          f"token(s) on CMC, e.g. {others[0]['name']}")
 
-        unit = _unit_note(price, mid)
+        unit = _unit_note(price, mid, t.get("name"))
         if unit:
             flags.append(unit)
         elif price and mid and abs(price - mid) / mid > OUTLIER_GAP:
@@ -169,7 +172,10 @@ def analyse_asset(a, tokens_map=None):
             "volume_share_of_most_traded_pct": round(
                 100 * deepest["volume_24h_usd"] / max(sum(r["volume_24h_usd"] for r in live), 1), 1),
         }
-        if comp:
+        if len(comp) == 1:
+            summary["price_comparison"] = (f"only one wrapper ({comp[0]['token']}) is live and comparable, "
+                                           "so there is no spread to report")
+        if len(comp) >= 2:
             cheap = min(comp, key=lambda r: r["price_usd"])
             dear = max(comp, key=lambda r: r["price_usd"])
             summary.update({

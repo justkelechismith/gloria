@@ -198,6 +198,8 @@ Full methods, numbers and dates are in [docs/FINDINGS.md](docs/FINDINGS.md).
 | D21 | The RWA endpoint rejects names (`tesla`) and accepts tickers only | Maps names to tickers through CMC's own "(Derivatives)" listings |
 | D22 | 65 tokens answer to TRUMP (3 labelled [Fake]); `$PEPE` is a dead token's literal ticker | Reads `$X` as a cashtag; shows 8 dead look-alikes and counts the rest |
 | D23 | USDC's contract address is the same on Wemix and Moonriver | Names both chains instead of picking one |
+| D24 | 43 active tokens use "$" tickers; 11 clash with plain ones (`$TOAD` vs `TOAD`, `$REI` vs `REI`) | Searches both; asks when neither clearly wins |
+| D25 | A silver wrapper has no name, ticker or price; "Silver (Grams)" shows its unit only in its name | Null-safe; reads the unit from the name |
 
 ## CMC endpoints used
 
@@ -221,7 +223,7 @@ plus what the API made possible.
 ```powershell
 python -m unittest discover -s tests -v
 ```
-47 offline tests built from real cases (USDS look-alikes, the $57.4B unverified EURC, native gas coins, bridged USDC.e on
+50 offline tests built from real cases (USDS look-alikes, the $57.4B unverified EURC, native gas coins, bridged USDC.e on
 Arbitrum, Nvidia wrappers, rate-limit retries, and HTTP mode end to end: token, rate limit, credit budget). They use a fake CMC client and spend no credits.
 
 **Stress test:** [docs/STRESS_TEST.md](docs/STRESS_TEST.md) records 17 adversarial live probes (gold, Tesla, SPY, silver, cashtags,

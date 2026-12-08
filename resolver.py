@@ -289,7 +289,16 @@ def dominance(top, second):
             reasons.append("leads on 24h trading volume")
         if plead:
             reasons.append(f"trades on more venues ({top['market_pairs']} vs {second['market_pairs']})")
-        return (mratio >= MCAP_DOMINANCE and (vlead or plead)), reasons
+        ok = mratio >= MCAP_DOMINANCE and (vlead or plead)
+        if not ok:  # say what was missing, so an ASK never reads like an answer
+            if mratio < MCAP_DOMINANCE:
+                reasons.append(f"but its verified cap is under {MCAP_DOMINANCE:g}x the next candidate's")
+            else:
+                reasons.append(
+                    f"but it trails {second['name']} on both 24h volume (${top['volume_24h_usd']:,.0f} vs "
+                    f"${second['volume_24h_usd']:,.0f}) and venues ({top['market_pairs']} vs "
+                    f"{second['market_pairs']}), so a verified cap alone isn't enough")
+        return ok, reasons
 
     # nobody has a verified cap: fall back to trading activity, which is harder to fake
     vratio = top["volume_24h_usd"] / second["volume_24h_usd"] if second["volume_24h_usd"] else float("inf")
