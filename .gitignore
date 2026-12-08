@@ -1,0 +1,18 @@
+# Secrets - the CMC API key must never be committed
+.env
+*.key
+
+# Caches (rebuilt automatically; the token map costs 0 credits)
+cmc_map_*.json
+deployments_cache.json
+results/eval_snapshot.json
+
+# Local logs
+session_log.txt
+*_output.txt
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,330 @@
+{
+  "recorded_at_utc": "2026-12-08 03:40:56",
+  "request": {
+    "method": "GET",
+    "url": "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/latest?symbol=USDS",
+    "headers": {
+      "X-CMC_PRO_API_KEY": "<redacted>",
+      "Accept": "application/json"
+    }
+  },
+  "http_status": 200,
+  "what_it_shows": "One ticker, 5 different tokens: Sperax USD (id 17285); TheStandard USD (id 33452); USDS (id 33039); Stronghold USD (id 3641); SpiceUSD (id 20306)",
+  "response": {
+    "data": {
+      "USDS": [
+        {
+          "tags": [
+            {
+              "slug": "stablecoin",
+              "name": "Stablecoin",
+              "category": "CATEGORY"
+            }
+          ],
+          "id": 17285,
+          "name": "Sperax USD",
+          "symbol": "USDs",
+          "slug": "sperax-usd",
+          "is_active": 1,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 459740.23571311,
+          "total_supply": 459740.23571311,
+          "max_supply": null,
+          "date_added": "2022-01-14T04:28:57.000Z",
+          "num_market_pairs": 72,
+          "cmc_rank": 2164,
+          "last_updated": "2026-12-08T03:41:03.103Z",
+          "tvl_ratio": null,
+          "platform": {
+            "id": 11841,
+            "slug": "arbitrum",
+            "name": "Arbitrum",
+            "symbol": "ARB",
+            "token_address": "0xd74f5255d557944cf7dd0e45ff521520002d5748"
+          },
+          "self_reported_circulating_supply": null,
+          "self_reported_market_cap": null,
+          "minted_market_cap": 459622.64,
+          "quote": {
+            "USD": {
+              "price": 0.9997442099524767,
+              "volume_24h": 607919.0140602028,
+              "volume_change_24h": -22.864191031779,
+              "cex_volume_24h": 607919.0140602028,
+              "dex_volume_24h": 0,
+              "percent_change_1h": -0.002571172056,
+              "percent_change_24h": -0.031870454286,
+              "percent_change_7d": -0.017441333742,
+              "percent_change_30d": -0.017581722464,
+              "percent_change_60d": 0.048849239546,
+              "percent_change_90d": -0.001728983868,
+              "market_cap": 459622.63873636856,
+              "market_cap_dominance": 0,
+              "fully_diluted_market_cap": 459622.64,
+              "tvl": null,
+              "last_updated": "2026-12-08T03:40:04.000Z"
+            }
+          }
+        },
+        {
+          "tags": [
+            {
+              "slug": "stablecoin",
+              "name": "Stablecoin",
+              "category": "CATEGORY"
+            }
+          ],
+          "id": 33452,
+          "name": "TheStandard USD",
+          "symbol": "USDS",
+          "slug": "the-standard-protocol-usds",
+          "is_active": 1,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 280943.21,
+          "total_supply": 280943.21,
+          "max_supply": null,
+          "date_added": "2024-10-15T07:12:13.000Z",
+          "num_market_pairs": 22,
+          "cmc_rank": 2397,
+          "last_updated": "2026-12-08T03:41:03.103Z",
+          "tvl_ratio": null,
+          "platform": {
+            "id": 11841,
+            "slug": "arbitrum",
+            "name": "Arbitrum",
+            "symbol": "ARB",
+            "token_address": "0x2Ea0bE86990E8Dac0D09e4316Bb92086F304622d"
+          },
+          "self_reported_circulating_supply": 100002,
+          "self_reported_market_cap": 98911.76917619795,
+          "minted_market_cap": 277880.34,
+          "quote": {
+            "USD": {
+              "price": 0.9890979098037835,
+              "volume_24h": 2717.979904539392,
+              "volume_change_24h": -89.929409377214,
+              "cex_volume_24h": 2717.979904539392,
+              "dex_volume_24h": 0,
+              "percent_change_1h": -0.25208843127,
+              "percent_change_24h": -1.461296958839,
+              "percent_change_7d": -2.417625104553,
+              "percent_change_30d": -0.469709266504,
+              "percent_change_60d": -1.170924910358,
+              "percent_change_90d": -1.047146376303,
+              "market_cap": 277880.3417845654,
+              "market_cap_dominance": 0,
+              "fully_diluted_market_cap": 277880.34,
+              "tvl": null,
+              "last_updated": "2026-12-08T03:40:04.000Z"
+            }
+          }
+        },
+        {
+          "tags": [
+            {
+              "slug": "defi",
+              "name": "DeFi",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "stablecoin",
+              "name": "Stablecoin",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "asset-backed-stablecoin",
+              "name": "Asset-Backed Stablecoin",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "usd-stablecoin",
+              "name": "USD Stablecoin",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "rehypothecated-crypto",
+              "name": "Rehypothecated Crypto",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "binance-ecosystem",
+              "name": "Binance Ecosystem",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "binance-listing",
+              "name": "Binance Listing",
+              "category": "CATEGORY"
+            }
+          ],
+          "id": 33039,
+          "name": "USDS",
+          "symbol": "USDS",
+          "slug": "usds",
+          "is_active": 1,
+          "infinite_supply": true,
+          "is_fiat": 0,
+          "circulating_supply": 7226518536.54517,
+          "total_supply": 7226518536.54517,
+          "max_supply": null,
+          "date_added": "2024-09-18T13:27:23.000Z",
+          "num_market_pairs": 135,
+          "cmc_rank": 7560,
+          "last_updated": "2026-12-08T03:41:03.184Z",
+          "tvl_ratio": null,
+          "platform": {
+            "id": 1027,
+            "slug": "ethereum",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "token_address": "0xdC035D45d973E3EC169d2276DDab16f1e407384F"
+          },
+          "self_reported_circulating_supply": 5112062214,
+          "self_reported_market_cap": 5111388831.868019,
+          "minted_market_cap": 7225566629.42,
+          "quote": {
+            "USD": {
+              "price": 0.999868275833941,
+              "volume_24h": 667031222.6128109,
+              "volume_change_24h": 134.540645024233,
+              "cex_volume_24h": 36703554.566930465,
+              "dex_volume_24h": 630327668.0458803,
+              "percent_change_1h": 0.009477890848,
+              "percent_change_24h": -0.000433224773,
+              "percent_change_7d": 0.004479204141,
+              "percent_change_30d": 0.002018214073,
+              "percent_change_60d": 0.040311100009,
+              "percent_change_90d": -0.006078431002,
+              "market_cap": 7225566629.417434,
+              "market_cap_dominance": 0,
+              "fully_diluted_market_cap": 7225566629.42,
+              "tvl": null,
+              "last_updated": "2026-12-08T03:40:04.000Z"
+            }
+          }
+        },
+        {
+          "tags": [],
+          "id": 3641,
+          "name": "Stronghold USD",
+          "symbol": "USDS",
+          "slug": "stronghold-usd",
+          "is_active": 0,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 400000,
+          "total_supply": 400000,
+          "max_supply": null,
+          "date_added": "2018-12-19T00:00:00.000Z",
+          "num_market_pairs": 0,
+          "cmc_rank": null,
+          "last_updated": "2019-05-11T02:59:08.000Z",
+          "tvl_ratio": null,
+          "platform": null,
+          "self_reported_circulating_supply": null,
+          "self_reported_market_cap": null,
+          "minted_market_cap": 0,
+          "quote": {
+            "USD": {
+              "price": null,
+              "volume_24h": 8740.19461538,
+              "volume_change_24h": 0,
+              "cex_volume_24h": 0,
+              "dex_volume_24h": 0,
+              "percent_change_1h": 0.141799,
+              "percent_change_24h": 8.87938,
+              "percent_change_7d": 6.95806,
+              "percent_change_30d": 0,
+              "percent_change_60d": 0,
+              "percent_change_90d": 0,
+              "market_cap": null,
+              "market_cap_dominance": 0,
+              "fully_diluted_market_cap": 0,
+              "tvl": null,
+              "last_updated": "2026-12-08T03:40:04.000Z"
+            }
+          }
+        },
+        {
+          "tags": [
+            {
+              "slug": "stablecoin",
+              "name": "Stablecoin",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "algorithmic-stablecoin",
+              "name": "Algorithmic Stablecoin",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "asset-backed-stablecoin",
+              "name": "Asset-Backed Stablecoin",
+              "category": "CATEGORY"
+            },
+            {
+              "slug": "usd-stablecoin",
+              "name": "USD Stablecoin",
+              "category": "CATEGORY"
+            }
+          ],
+          "id": 20306,
+          "name": "SpiceUSD",
+          "symbol": "USDS",
+          "slug": "spiceusd",
+          "is_active": 0,
+          "infinite_supply": false,
+          "is_fiat": 0,
+          "circulating_supply": 0,
+          "total_supply": 5948226,
+          "max_supply": null,
+          "date_added": "2022-05-26T07:34:14.000Z",
+          "num_market_pairs": 22,
+          "cmc_rank": null,
+          "last_updated": "2024-05-07T01:21:00.000Z",
+          "tvl_ratio": null,
+          "platform": {
+            "id": 1027,
+            "slug": "ethereum",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "token_address": "0x45fDb1b92a649fb6A64Ef1511D3Ba5Bf60044838"
+          },
+          "self_reported_circulating_supply": null,
+          "self_reported_market_cap": null,
+          "minted_market_cap": 0,
+          "quote": {
+            "USD": {
+              "price": null,
+              "volume_24h": 0,
+              "volume_change_24h": 0,
+              "cex_volume_24h": 0,
+              "dex_volume_24h": 0,
+              "percent_change_1h": 0,
+              "percent_change_24h": 0,
+              "percent_change_7d": -8.6276623,
+              "percent_change_30d": -16.74145012,
+              "percent_change_60d": -10.23784035,
+              "percent_change_90d": 23.39727078,
+              "market_cap": null,
+              "market_cap_dominance": 0,
+              "fully_diluted_market_cap": 0,
+              "tvl": null,
+              "last_updated": "2026-12-08T03:40:04.000Z"
+            }
+          }
+        }
+      ]
+    },
+    "status": {
+      "timestamp": "2026-12-08T03:41:07.235Z",
+      "error_code": 0,
+      "error_message": null,
+      "elapsed": 7,
+      "credit_count": 1,
+      "notice": null
+    }
+  }
+}

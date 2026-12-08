@@ -1,0 +1,619 @@
+{
+  "tokens_scanned": 1000,
+  "credits_used": 10,
+  "on_more_than_one_chain": 514,
+  "pct_multi_chain": 51.4,
+  "chain_count_distribution": {
+    "0": 69,
+    "1": 417,
+    "2": 202,
+    "3": 127,
+    "4": 59,
+    "5": 40,
+    "6": 19,
+    "7": 22,
+    "8": 15,
+    "9": 6,
+    "10": 9,
+    "11": 3,
+    "12": 2,
+    "13": 3,
+    "14": 1,
+    "15": 1,
+    "29": 1,
+    "30": 1,
+    "48": 1,
+    "83": 1,
+    "96": 1
+  },
+  "widest_tokens": [
+    {
+      "name": "USDC",
+      "chains": 96
+    },
+    {
+      "name": "Tether USDt",
+      "chains": 83
+    },
+    {
+      "name": "Chainlink",
+      "chains": 48
+    },
+    {
+      "name": "Ethereum",
+      "chains": 30
+    },
+    {
+      "name": "Dai",
+      "chains": 29
+    },
+    {
+      "name": "AUSD",
+      "chains": 15
+    },
+    {
+      "name": "Ethena USDe",
+      "chains": 14
+    },
+    {
+      "name": "Uniswap",
+      "chains": 13
+    },
+    {
+      "name": "BUSD",
+      "chains": 13
+    },
+    {
+      "name": "TerraClassicUSD",
+      "chains": 13
+    },
+    {
+      "name": "SushiSwap",
+      "chains": 12
+    },
+    {
+      "name": "Axelar",
+      "chains": 12
+    },
+    {
+      "name": "Aave",
+      "chains": 11
+    },
+    {
+      "name": "Legacy Frax Dollar",
+      "chains": 11
+    },
+    {
+      "name": "Synapse",
+      "chains": 11
+    }
+  ],
+  "distinct_chain_names": 219,
+  "chain_names": [
+    "AB",
+    "Abstract Chain",
+    "Algorand",
+    "Anubis",
+    "ApeChain",
+    "Apertum",
+    "Aptos",
+    "Arbitrum",
+    "Arbitrum Nova",
+    "Arc",
+    "Astar",
+    "Atomicals-ARC20",
+    "Aurora",
+    "Avalanche C-Chain",
+    "Avalanche DFK",
+    "Avalanche X-Chain",
+    "BNB Beacon Chain (BEP2)",
+    "BNB Smart Chain (BEP20)",
+    "BOB",
+    "Base",
+    "Beam",
+    "Bera Chain",
+    "Bitcichain",
+    "Bitcoin Cash",
+    "Bitcoin SV",
+    "Bitgert",
+    "Bitlayer",
+    "Bittensor",
+    "Blast",
+    "Boba Network",
+    "BounceBit",
+    "CYBER",
+    "Caduceus",
+    "Canto",
+    "Cardano",
+    "Celo",
+    "Chiliz Chain",
+    "Chiliz Legacy Chain",
+    "Codex",
+    "Conflux",
+    "Core",
+    "Corn",
+    "Cosmos",
+    "Cronos",
+    "Cronos zkEVM Mainnet",
+    "Cube network",
+    "Degen Chain",
+    "Dogechain(EVM)",
+    "DuckChain",
+    "EOS EVM",
+    "Elastos",
+    "Elysium",
+    "Energi",
+    "Ethereum",
+    "Ethereum Classic",
+    "EthereumPoW",
+    "Etherlink",
+    "Everscale",
+    "Evmos",
+    "Fantom",
+    "Filecoin",
+    "Flare Network",
+    "Flow",
+    "Fraxtal",
+    "Fuel Network",
+    "Fuse",
+    "Fusion Network",
+    "Gnosis Chain",
+    "GoChain",
+    "Godwoken",
+    "HECO",
+    "HTMLCOIN",
+    "Harmony",
+    "Hashkey Chain",
+    "Hedera Hashgraph",
+    "Hemi",
+    "Hoo Smart Chain",
+    "HyperEVM",
+    "Hyperliquid",
+    "ICON",
+    "ICP",
+    "IOST",
+    "IOTA EVM",
+    "Immutable zkEVM",
+    "Injective",
+    "Ink",
+    "IoTex",
+    "JuChain",
+    "KAIA",
+    "KCC",
+    "Kadena Chain",
+    "KardiaChain",
+    "Karura",
+    "Katana",
+    "Kava",
+    "KiteAI",
+    "Klever",
+    "Krown",
+    "Kujira",
+    "Linea",
+    "Liquid Network",
+    "Lisk",
+    "Lumia",
+    "MAP",
+    "Manta Pacific",
+    "Mantle",
+    "Mantra",
+    "MegaETH",
+    "MemeCore",
+    "Merlin",
+    "Metal",
+    "Meter",
+    "Metis Andromeda",
+    "Mode",
+    "Monad",
+    "Moonbeam",
+    "Moonriver",
+    "Morph",
+    "Movement Network",
+    "MultiversX",
+    "NEM",
+    "NFT ERC-1155 Ethereum",
+    "NFT ERC-721 (Polygon)",
+    "NULS",
+    "Near",
+    "Neo",
+    "Neon EVM",
+    "Noble",
+    "OKExChain",
+    "ONT",
+    "ONUS",
+    "Oasis Network",
+    "Onyx",
+    "Optimism",
+    "Ordinals - BRC20",
+    "Osmosis",
+    "Pharos",
+    "Plasma",
+    "Plume",
+    "Polkadot",
+    "Polkadot AssetHub",
+    "Polygon",
+    "Polygon zkEVM",
+    "PulseChain",
+    "RSK RBTC",
+    "Radix",
+    "Robinhood Chain",
+    "Robinhood Chain Testnet",
+    "Ronin",
+    "Rootstock RSK",
+    "Runes",
+    "SERO",
+    "SX Network",
+    "Saakuru",
+    "Scroll",
+    "Secret",
+    "Sei Network",
+    "Sei v2",
+    "Shibarium",
+    "Shiden",
+    "Shido Network",
+    "Solana",
+    "Somnia",
+    "Soneium",
+    "Songbird Network",
+    "Sonic",
+    "Sophon",
+    "Sora",
+    "Stable",
+    "Stacks",
+    "Starknet",
+    "Stellar",
+    "Step",
+    "Story",
+    "Sui Network",
+    "Syscoin",
+    "TEXITcoin",
+    "THORChain",
+    "TON",
+    "Taiko",
+    "Telos",
+    "Tempo",
+    "Terra",
+    "Terra Classic",
+    "Tezos",
+    "Theta Network",
+    "ThunderCore",
+    "Tomb Chain",
+    "Treasure",
+    "Tron10",
+    "Tron20",
+    "Unichain",
+    "Vaulta",
+    "VeChain",
+    "Vector Smart Chain",
+    "Velas",
+    "Venom",
+    "Viction",
+    "Vite",
+    "WAX",
+    "Wanchain",
+    "Waves",
+    "Wemix",
+    "World Chain Mainnet",
+    "X Layer",
+    "XDC Network",
+    "XPR Network",
+    "XRP Ledger",
+    "Xinfin Network",
+    "ZEDXION Smart Chain",
+    "ZKFair",
+    "Zeta",
+    "Zilliqa",
+    "Zircuit",
+    "c8ntinuum",
+    "opBNB",
+    "peaq",
+    "zkLink Nova",
+    "zkSync Era"
+  ],
+  "same_contract_on_several_chains": 146,
+  "same_contract_examples": {
+    "0xe343167631d89b6ffc58b88d6b7fb0228795491d": [
+      "Ethereum",
+      "Ink"
+    ],
+    "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": [
+      "ApeChain",
+      "Arbitrum",
+      "Astar",
+      "Aurora",
+      "BNB Smart Chain (BEP20)",
+      "Base",
+      "Beam",
+      "Bera Chain",
+      "Blast",
+      "Chiliz Chain",
+      "Conflux",
+      "Core",
+      "Cronos",
+      "Cronos zkEVM Mainnet",
+      "Dogechain(EVM)",
+      "Elastos",
+      "Ethereum",
+      "Etherlink",
+      "Godwoken",
+      "Harmony",
+      "Hedera Hashgraph",
+      "IOTA EVM",
+      "IoTex",
+      "KAIA",
+      "KCC",
+      "Kava",
+      "Linea",
+      "Lumia",
+      "Monad",
+      "Oasis Network",
+      "Optimism",
+      "Plasma",
+      "Robinhood Chain",
+      "Ronin",
+      "Scroll",
+      "Sei v2",
+      "Shibarium",
+      "Somnia",
+      "Sonic",
+      "Story",
+      "Unichain",
+      "Wemix",
+      "World Chain Mainnet",
+      "X Layer",
+      "XDC Network",
+      "Zeta",
+      "opBNB",
+      "zkLink Nova"
+    ],
+    "0x0d1e753a25ebda689453309112904807625befbe": [
+      "Linea",
+      "Polygon zkEVM"
+    ],
+    "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34": [
+      "Arbitrum",
+      "Avalanche C-Chain",
+      "BNB Smart Chain (BEP20)",
+      "Base",
+      "Kava",
+      "Linea",
+      "Manta Pacific",
+      "Mantle",
+      "MegaETH",
+      "Metis Andromeda",
+      "Optimism",
+      "Robinhood Chain",
+      "Scroll"
+    ],
+    "0x1::aptos_coin::aptoscoin": [
+      "Aptos",
+      "Movement Network"
+    ],
+    "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d": [
+      "BNB Smart Chain (BEP20)",
+      "Ethereum"
+    ],
+    "0xe3f5a90f9cb311505cd691a46596599aa1a0ad7d": [
+      "Bitgert",
+      "Dogechain(EVM)",
+      "Moonriver",
+      "Wemix"
+    ],
+    "0x3795c36e7d12a8c252a20c5a7b455f7c57b60283": [
+      "Astar",
+      "Moonbeam"
+    ],
+    "0x1e4a5963abfd975d8c9021ce480b42188849d41d": [
+      "Polygon zkEVM",
+      "X Layer"
+    ],
+    "0xfa9343c3897324496a05fc75abed6bac29f8a40f": [
+      "Bitgert",
+      "EOS EVM",
+      "Kava"
+    ]
+  },
+  "tickers_with_variant_named_tokens": 15,
+  "variant_examples": [
+    {
+      "ticker": "btc",
+      "tokens": [
+        "Bitcoin",
+        "Bitcoin AI",
+        "Bitcoin Base",
+        "Bitcoin X (tokenxoff.xyz)",
+        "Bitcoin Inu (tokeninu.xyz)",
+        "Bitcoin Second Chance",
+        "Bridged BTC (NEAR Intents)",
+        "Bitcoin Gold AI"
+      ],
+      "variant_named": [
+        "Bridged BTC (NEAR Intents)"
+      ]
+    },
+    {
+      "ticker": "usdt",
+      "tokens": [
+        "Tether USDt",
+        "Bridged USDT"
+      ],
+      "variant_named": [
+        "Bridged USDT"
+      ]
+    },
+    {
+      "ticker": "eth",
+      "tokens": [
+        "Ethereum",
+        "Bridged ETH (NEAR Intents)"
+      ],
+      "variant_named": [
+        "Bridged ETH (NEAR Intents)"
+      ]
+    },
+    {
+      "ticker": "gal",
+      "tokens": [
+        "Galatasaray Fan Token",
+        "GAL (migrated to Gravity - G)"
+      ],
+      "variant_named": [
+        "GAL (migrated to Gravity - G)"
+      ]
+    },
+    {
+      "ticker": "sol",
+      "tokens": [
+        "Solana",
+        "Wrapped Solana"
+      ],
+      "variant_named": [
+        "Wrapped Solana"
+      ]
+    },
+    {
+      "ticker": "frax",
+      "tokens": [
+        "Legacy Frax Dollar",
+        "Frax (prev. FXS)"
+      ],
+      "variant_named": [
+        "Legacy Frax Dollar"
+      ]
+    },
+    {
+      "ticker": "ustc",
+      "tokens": [
+        "TerraClassicUSD",
+        "Terra Classic USD (Wormhole)"
+      ],
+      "variant_named": [
+        "Terra Classic USD (Wormhole)"
+      ]
+    },
+    {
+      "ticker": "ichi",
+      "tokens": [
+        "ICHI",
+        "Legacy ICHI"
+      ],
+      "variant_named": [
+        "Legacy ICHI"
+      ]
+    },
+    {
+      "ticker": "vbeth",
+      "tokens": [
+        "Venus BETH",
+        "VaultBridge Bridged ETH (Katana)"
+      ],
+      "variant_named": [
+        "VaultBridge Bridged ETH (Katana)"
+      ]
+    },
+    {
+      "ticker": "jpyc",
+      "tokens": [
+        "JPY Coin v1",
+        "JPYC Prepaid",
+        "JPY Coin"
+      ],
+      "variant_named": [
+        "JPY Coin v1"
+      ]
+    },
+    {
+      "ticker": "ohm",
+      "tokens": [
+        "Olympus v2",
+        "Olympus v1"
+      ],
+      "variant_named": [
+        "Olympus v2",
+        "Olympus v1"
+      ]
+    },
+    {
+      "ticker": "loa",
+      "tokens": [
+        "League of Ancients",
+        "Law Of Attraction v2"
+      ],
+      "variant_named": [
+        "Law Of Attraction v2"
+      ]
+    },
+    {
+      "ticker": "xbtc",
+      "tokens": [
+        "XenBitcoin",
+        "OKX Wrapped BTC"
+      ],
+      "variant_named": [
+        "OKX Wrapped BTC"
+      ]
+    },
+    {
+      "ticker": "pol",
+      "tokens": [
+        "Polygon (prev. MATIC)",
+        "Bridged Polygon (Anubis)"
+      ],
+      "variant_named": [
+        "Bridged Polygon (Anubis)"
+      ]
+    },
+    {
+      "ticker": "wmon",
+      "tokens": [
+        "Wrapped Monad",
+        "Waste Management Tokenized Stock (Ondo)"
+      ],
+      "variant_named": [
+        "Wrapped Monad"
+      ]
+    }
+  ],
+  "format_sample": {
+    "id": "33793",
+    "name": "Global Dollar",
+    "contract_address": [
+      {
+        "contract_address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+        "platform": {
+          "name": "Robinhood Chain",
+          "coin": {
+            "id": "40670",
+            "name": "Robinhood",
+            "symbol": "-",
+            "slug": "robinhood-placeholder"
+          }
+        }
+      },
+      {
+        "contract_address": "0xe343167631d89B6Ffc58B88d6b7fB0228795491D",
+        "platform": {
+          "name": "Ethereum",
+          "coin": {
+            "id": "1027",
+            "name": "Ethereum",
+            "symbol": "ETH",
+            "slug": "ethereum"
+          }
+        }
+      },
+      {
+        "contract_address": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "platform": {
+          "name": "Solana",
+          "coin": {
+            "id": "5426",
+            "name": "Solana",
+            "symbol": "SOL",
+            "slug": "solana"
+          }
+        }
+      }
+    ]
+  }
+}
