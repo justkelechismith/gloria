@@ -141,6 +141,32 @@ python scripts/evaluate.py            # live, about 763 credits, about 8 minutes
 python scripts/evaluate.py --replay   # same rules on the recorded snapshot, 0 credits
 ```
 
+## Findings at a glance
+
+Every discrepancy below was confirmed with live CMC calls or a full-dataset scan while building Gloria, and each one shaped a rule.
+Full methods, numbers and dates are in [docs/FINDINGS.md](docs/FINDINGS.md).
+
+| # | Finding | What Gloria does about it |
+|---|---|---|
+| D1 | 23.4% of active tokens share a ticker; 34 of the top 100 have look-alikes | Never takes the first match; ranks every candidate |
+| D2 | Collisions cross asset classes: `META`, `GME`, `ANT` are crypto tokens *and* tokenized stocks | Labels tokenized real-world assets as such |
+| D3 | CMC rank puts wrapped, staked and bridged tokens around #7,550+ (USDS, Lido stETH, BTCB) | Ignores rank, decides on verified live data, flags the disagreement |
+| D4 | `USDs` (Sperax) and `USDS` (Sky) differ only by capitalisation | Flags spelling differences people won't notice |
+| D5 | The token list records one "home" chain per token | Checks every chain via per-chain contract lists |
+| D6 | 31,663 of 39,420 listed tokens are inactive or untracked | Loads them all and labels them, never hides them |
+| D7 | In 158 of 763 shared tickers, no "active" token actually trades | Treats "no price / zero volume" as inactive, with reasons |
+| D8 | Self-reported market caps are common among look-alikes | Shows them as unverified; they never decide |
+| D9 | Nvidia has 9 tokenized wrappers; two share the ticker `NVDA`; one has no price | `compare_wrappers` lays them side by side with flags |
+| D10 | An unknown contract returns a misleading `slug` error | Treats address-lookup failures as "not tracked" |
+| D11 | 51.4% of the top 1,000 tokens are multi-chain (USDC: 96 chains) | Returns the contract for the chain asked about |
+| D12 | 219 chain names, several easy to confuse ("arbitrum" vs Arbitrum Nova) | Alias table with exact matching; asks when a chain name is ambiguous |
+| D13 | Native gas coins use the placeholder `0xEeee...EEeE` | Says "native gas coin, no token contract" |
+| D14 | 9 contract addresses belong to *different* tokens on different chains | Reports which chain an address is on; asks when it's unclear |
+| D15 | A testnet deployment appears in production data | Labels it "no real-money value" |
+| D16 | Bridged, wrapped and legacy copies share or mimic tickers (USDC.e, Wrapped SOL, Legacy ICHI) | Lists them as separate assets, same-chain copies first |
+| D17 | Bridged USDC.e on many chains is one CMC entry with "home" chain Polygon | Address lookups report the actual chain (e.g. Arbitrum) |
+| D18 | An unverified "EURC" claims $57.4B vs the real EURC's verified $440M; 56 of 763 tickers have such claims | Ranks on verified caps only; flags `SUSPICIOUS MARKET CAP` |
+
 ## CMC endpoints used
 
 | Endpoint | Used for |
